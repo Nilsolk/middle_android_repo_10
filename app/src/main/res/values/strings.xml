@@ -1,15 +1,42 @@
 <resources>
-    <string name="app_name">Buggy Weather App</string>
+    <string name="app_name" translatable="false">Buggy Weather App</string>
+    <string name="weather_api_language">en</string>
     <string name="search_city">Search city</string>
+    <string name="search">Search</string>
     <string name="current_location">Current location</string>
     <string name="loading">Loading weather data…</string>
     <string name="refresh">Refresh</string>
-    <string name="temperature">Temperature: %1$s°C</string>
-    <string name="feels_like">Feels like: %1$s°C</string>
-    <string name="humidity">Humidity: %1$s%%</string>
-    <string name="wind">Wind: %1$s m/s</string>
+    <string name="temperature">Temperature: %1$.1f °C</string>
+    <string name="feels_like">Feels like: %1$.1f °C</string>
+    <string name="humidity">Humidity: %1$d%%</string>
+    <string name="wind">Wind: %1$.1f m/s</string>
     <string name="description">Description: %1$s</string>
+    <string name="sunrise">Sunrise: %1$s</string>
+    <string name="sunset">Sunset: %1$s</string>
+    <string name="feels_like_label">Feels like</string>
+    <string name="temperature_range_label">Min / max</string>
+    <string name="humidity_label">Humidity</string>
+    <string name="pressure_label">Pressure</string>
+    <string name="wind_label">Wind</string>
+    <string name="sunrise_label">Sunrise</string>
+    <string name="sunset_label">Sunset</string>
+    <string name="temperature_value">%1$.1f °C</string>
+    <string name="temperature_range">%1$.1f °C / %2$.1f °C</string>
+    <string name="humidity_value">%1$d%%</string>
+    <string name="pressure_value">%1$d hPa</string>
+    <string name="wind_value">%1$.1f m/s</string>
+    <string name="weather_preview">Weather App Preview</string>
     <string name="no_location_permission">Location permission is required to get current weather</string>
     <string name="location_error">Unable to get current location</string>
     <string name="network_error">Network error. Please check your connection</string>
+    <string name="city_required">Enter a city name</string>
+    <string name="location_permission_denied">Location permission was denied. You can still search by city.</string>
+    <string name="location_unavailable">Unable to get your location. Check location settings or search by city.</string>
+    <string name="weather_key_missing">Set OPEN_WEATHER_API_KEY in local.properties and rebuild the app.</string>
+    <string name="weather_key_rejected">OpenWeather rejected the API key. Check that it is valid and active.</string>
+    <string name="weather_city_not_found">City not found. Check the name or include a country code.</string>
+    <string name="weather_rate_limited">OpenWeather request limit reached. Try again later.</string>
+    <string name="weather_load_error">Unable to load weather. Try again later.</string>
+    <string name="weather_summary">Show summary</string>
+    <string name="weather_details">Show details</string>
 </resources>

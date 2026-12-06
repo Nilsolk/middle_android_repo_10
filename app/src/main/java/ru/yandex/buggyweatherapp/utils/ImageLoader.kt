@@ -1,98 +1,34 @@
 package ru.yandex.buggyweatherapp.utils
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.widget.ImageView
+import android.util.LruCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.net.URL
-import java.util.concurrent.ConcurrentHashMap
 
+/** Loads and caches images. */
 object ImageLoader {
-    
-    private lateinit var appContext: Context
-    
-    
-    private val imageCache = ConcurrentHashMap<String, Bitmap>()
-    
-    
-    private val viewReferences = HashMap<String, ImageView>()
-    
-    fun initialize(context: Context) {
-        appContext = context.applicationContext
+    private val imageCache = object : LruCache<String, Bitmap>(4 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
     }
-    
-    
+
+    /** Loads an image from a URL. */
     suspend fun loadImage(url: String): Bitmap? {
-        return if (imageCache.containsKey(url)) {
-            imageCache[url]
-        } else {
+        imageCache.get(url)?.let { return it }
+
+        return withContext(Dispatchers.IO) {
             try {
-                
-                val bitmap = withContext(Dispatchers.IO) {
-                    val connection = URL(url).openConnection()
-                    connection.connectTimeout = 5000
-                    connection.readTimeout = 5000
-                    connection.connect()
-                    
-                    val inputStream = connection.getInputStream()
-                    val bitmap = BitmapFactory.decodeStream(inputStream)
-                    inputStream.close()
-                    
-                    
-                    imageCache[url] = bitmap
-                    bitmap
+                val connection = URL(url).openConnection().apply {
+                    connectTimeout = 5000
+                    readTimeout = 5000
                 }
-                bitmap
-            } catch (e: Exception) {
-                
+                connection.getInputStream().use { BitmapFactory.decodeStream(it) }
+                    ?.also { imageCache.put(url, it) }
+            } catch (_: IOException) {
                 null
             }
         }
     }
-    
-    
-    fun loadImageSync(url: String): Bitmap? {
-        return if (imageCache.containsKey(url)) {
-            imageCache[url]
-        } else {
-            try {
-                val connection = URL(url).openConnection()
-                connection.connectTimeout = 5000
-                connection.readTimeout = 5000
-                connection.connect()
-                
-                val inputStream = connection.getInputStream()
-                val bitmap = BitmapFactory.decodeStream(inputStream)
-                inputStream.close()
-                
-                imageCache[url] = bitmap
-                bitmap
-            } catch (e: Exception) {
-                null
-            }
-        }
-    }
-    
-    
-    fun loadInto(url: String, imageView: ImageView) {
-        viewReferences[url] = imageView
-        
-        if (imageCache.containsKey(url)) {
-            imageView.setImageBitmap(imageCache[url])
-        } else {
-            
-            Thread {
-                val bitmap = loadImageSync(url)
-                
-                
-                imageView.post {
-                    imageView.setImageBitmap(bitmap)
-                }
-            }.start()
-        }
-    }
-    
-    
 }

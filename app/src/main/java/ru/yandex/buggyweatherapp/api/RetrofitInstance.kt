@@ -4,6 +4,7 @@ import com.google.gson.Gson
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
+/** Creates the OpenWeather API client. */
 object RetrofitInstance {
     
     private val retrofit by lazy {

@@ -1,5 +1,6 @@
 package ru.yandex.buggyweatherapp.model
 
+/** Holds weather data. */
 data class WeatherData(
     val cityName: String,
     val country: String,
@@ -25,6 +26,6 @@ data class WeatherData(
     val rawApiData: String,
     
     
-    var isFavorite: Boolean = false,
-    var isSelected: Boolean = false
+    var isSelected: Boolean = false,
+    val location: Location
 )
