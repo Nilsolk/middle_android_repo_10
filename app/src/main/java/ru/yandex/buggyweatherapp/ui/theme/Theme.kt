@@ -33,6 +33,7 @@ private val LightColorScheme = lightColorScheme(
     */
 )
 
+/** Applies the app's color scheme and typography. */
 @Composable
 fun BuggyWeatherAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

@@ -1,8 +1,22 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+val weatherApiKey: String? = providers.environmentVariable("OPEN_WEATHER_API_KEY").orNull
+    ?: localProperties.getProperty("OPEN_WEATHER_API_KEY", "")
+val escapedWeatherApiKey = weatherApiKey?.trim()
+    ?.replace("\\", "\\\\")
+    ?.replace("\"", "\\\"")
+    ?.replace("\r", "\\r")
+    ?.replace("\n", "\\n")
 
 android {
     namespace = "ru.yandex.buggyweatherapp"
@@ -14,6 +28,8 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+        // Keep the key out of compile-time constants so incremental builds read the current value.
+        buildConfigField("String", "OPEN_WEATHER_API_KEY", "String.valueOf(\"$escapedWeatherApiKey\")")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -36,6 +52,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -68,9 +85,9 @@ dependencies {
     
     // Location
     implementation("com.google.android.gms:play-services-location:21.0.1")
-    
-    // Coil image loading
-    implementation("io.coil-kt:coil-compose:2.5.0")
+    constraints {
+        implementation("androidx.fragment:fragment:1.5.1")
+    }
     
     // Testing
     testImplementation(libs.junit)

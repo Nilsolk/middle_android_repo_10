@@ -9,31 +9,36 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import ru.yandex.buggyweatherapp.R
 import ru.yandex.buggyweatherapp.model.WeatherData
 import ru.yandex.buggyweatherapp.utils.ImageLoader
 import ru.yandex.buggyweatherapp.utils.WeatherIconMapper
 
+/** Shows the detailed weather card. */
 @Composable
-fun DetailedWeatherCard(weather: WeatherData) {
+fun DetailedWeatherCard(
+    weather: WeatherData,
+    onRefreshClick: () -> Unit,
+    onShowSummary: () -> Unit
+) {
     val context = LocalContext.current
     
     
@@ -57,14 +62,12 @@ fun DetailedWeatherCard(weather: WeatherData) {
             ) {
                 Text(
                     text = weather.cityName,
-                    style = MaterialTheme.typography.headlineMedium
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.weight(1f)
                 )
                 
-                IconButton(onClick = { /* No-op, should use ViewModel */ }) {
-                    Icon(
-                        imageVector = if (weather.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = "Favorite"
-                    )
+                IconButton(onClick = onRefreshClick) {
+                    Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.refresh))
                 }
             }
             
@@ -76,15 +79,11 @@ fun DetailedWeatherCard(weather: WeatherData) {
                 AndroidView(
                     factory = { imageView },
                     modifier = Modifier.size(50.dp)
-                ) {
-                    
-                    val iconUrl = "https://openweathermap.org/img/wn/${weather.icon}@2x.png"
-                    ImageLoader.loadInto(iconUrl, it)
-                }
+                )
                 
                 
                 Text(
-                    text = weather.temperature.toString() + "°C",
+                    text = stringResource(R.string.temperature_value, weather.temperature),
                     style = MaterialTheme.typography.headlineLarge
                 )
             }
@@ -97,42 +96,49 @@ fun DetailedWeatherCard(weather: WeatherData) {
             Spacer(modifier = Modifier.height(16.dp))
             
             
-            LazyColumn {
-                item {
-                    WeatherDataRow("Feels like", weather.feelsLike.toString() + "°C")
-                }
-                item {
-                    WeatherDataRow("Min/Max", "${weather.minTemp}°C / ${weather.maxTemp}°C")
-                }
-                item {
-                    WeatherDataRow("Humidity", weather.humidity.toString() + "%")
-                }
-                item {
-                    WeatherDataRow("Pressure", weather.pressure.toString() + " hPa")
-                }
-                item {
-                    WeatherDataRow("Wind", weather.windSpeed.toString() + " m/s")
-                }
-                item {
-                    WeatherDataRow("Sunrise", WeatherIconMapper.formatTimestamp(weather.sunriseTime))
-                }
-                item {
-                    WeatherDataRow("Sunset", WeatherIconMapper.formatTimestamp(weather.sunsetTime))
-                }
+            WeatherDataRow(
+                stringResource(R.string.feels_like_label),
+                stringResource(R.string.temperature_value, weather.feelsLike)
+            )
+            WeatherDataRow(
+                stringResource(R.string.temperature_range_label),
+                stringResource(R.string.temperature_range, weather.minTemp, weather.maxTemp)
+            )
+            WeatherDataRow(
+                stringResource(R.string.humidity_label),
+                stringResource(R.string.humidity_value, weather.humidity)
+            )
+            WeatherDataRow(
+                stringResource(R.string.pressure_label),
+                stringResource(R.string.pressure_value, weather.pressure)
+            )
+            WeatherDataRow(
+                stringResource(R.string.wind_label),
+                stringResource(R.string.wind_value, weather.windSpeed)
+            )
+            WeatherDataRow(
+                stringResource(R.string.sunrise_label),
+                WeatherIconMapper.formatTimestamp(weather.sunriseTime, weather.timezone)
+            )
+            WeatherDataRow(
+                stringResource(R.string.sunset_label),
+                WeatherIconMapper.formatTimestamp(weather.sunsetTime, weather.timezone)
+            )
+            TextButton(
+                onClick = onShowSummary,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            ) {
+                Text(stringResource(R.string.weather_summary))
             }
         }
     }
     
     
-    DisposableEffect(weather.icon) {
-        val iconUrl = "https://openweathermap.org/img/wn/${weather.icon}@2x.png"
-        
-        
-        val bitmap = ImageLoader.loadImageSync(iconUrl)
-        imageView.setImageBitmap(bitmap)
-        
-        onDispose {
-            
+    LaunchedEffect(weather.icon) {
+        imageView.setImageDrawable(null)
+        if (weather.icon.isNotBlank()) {
+            val iconUrl = "https://openweathermap.org/img/wn/${weather.icon}@2x.png"
+            imageView.setImageBitmap(ImageLoader.loadImage(iconUrl))
         }
     }
 }
